@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block body %}
+<main class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="auth-logo">📄</span>
+      <h1>Ajaia Docs</h1>
+      <p class="muted">A lightweight collaborative document editor.</p>
+    </div>
+
+    <form id="login-form" class="auth-form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username"
+             placeholder="alice@ajaia.test" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password"
+             placeholder="••••••••" required>
+
+      <p id="login-error" class="form-error" hidden></p>
+
+      <button type="submit" class="btn btn-primary btn-block" id="login-submit">Sign in</button>
+    </form>
+
+    <div class="seed-box">
+      <p class="seed-title">Demo accounts <span class="muted">(click to fill)</span></p>
+      <ul class="seed-list">
+        {% for u in seeded_users %}
+        <li>
+          <button type="button" class="seed-user" data-email="{{ u.email }}">
+            <span class="seed-name">{{ u.name }}</span>
+            <span class="seed-email">{{ u.email }}</span>
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="seed-password">Password for all accounts: <code>{{ seed_password }}</code></p>
+      <p class="muted seed-hint">
+        Sign in as Alice to see documents she owns, then as Bob to see what she shared.
+      </p>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SEED_PASSWORD = {{ seed_password | tojson_safe | safe }};
+</script>
+<script src="/static/js/login.js"></script>
+{% endblock %}

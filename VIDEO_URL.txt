@@ -1,0 +1,7 @@
+Walkthrough video (unlisted):
+
+<PASTE YOUR LOOM OR YOUTUBE URL HERE>
+
+Recorded from VIDEO_SCRIPT.md. Covers: the main user flow (create, format, autosave,
+persistence), file import, the sharing model including revocation, key implementation
+decisions, what was intentionally deprioritised, and how AI supported the work.

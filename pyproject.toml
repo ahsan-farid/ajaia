@@ -1,0 +1,10 @@
+[project]
+name = "ajaia-docs"
+version = "1.0.0"
+description = "A lightweight collaborative document editor"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --tb=short"

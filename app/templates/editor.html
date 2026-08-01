@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+<header class="topbar editor-topbar">
+  <div class="topbar-left">
+    <a href="/" class="btn-icon" title="Back to documents" aria-label="Back to documents">←</a>
+    <span class="brand-small">📄</span>
+    <div class="title-block">
+      <input id="doc-title" class="title-input" value="{{ doc.title }}"
+             maxlength="200" aria-label="Document title"
+             {% if not is_owner %}data-shared="true"{% endif %}>
+      <div class="title-sub">
+        <span id="save-status" class="save-status" data-state="saved">All changes saved</span>
+        {% if not is_owner %}
+        <span class="badge badge-owner">Shared by {{ doc.owner.name }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <label class="btn btn-ghost" for="insert-input" title="Insert a file at the cursor">
+      ⬆ Insert file
+      <input type="file" id="insert-input" accept=".txt,.md,.markdown,.docx" hidden>
+    </label>
+    {% if is_owner %}
+    <button id="share-open" class="btn btn-primary">Share</button>
+    {% endif %}
+    <span class="user-chip" title="{{ user.email }}">
+      <span class="avatar">{{ user.name[0] }}</span>
+    </span>
+  </div>
+</header>
+
+<main class="editor-shell">
+  <div id="toolbar" class="editor-toolbar">
+    <span class="ql-formats">
+      <select class="ql-header" aria-label="Text style">
+        <option value="1">Heading 1</option>
+        <option value="2">Heading 2</option>
+        <option value="3">Heading 3</option>
+        <option selected>Normal text</option>
+      </select>
+    </span>
+    <span class="ql-formats">
+      <button class="ql-bold" aria-label="Bold"></button>
+      <button class="ql-italic" aria-label="Italic"></button>
+      <button class="ql-underline" aria-label="Underline"></button>
+    </span>
+    <span class="ql-formats">
+      <button class="ql-list" value="bullet" aria-label="Bulleted list"></button>
+      <button class="ql-list" value="ordered" aria-label="Numbered list"></button>
+    </span>
+    <span class="ql-formats">
+      <button class="ql-indent" value="-1" aria-label="Decrease indent"></button>
+      <button class="ql-indent" value="+1" aria-label="Increase indent"></button>
+    </span>
+    <span class="ql-formats">
+      <button class="ql-clean" aria-label="Clear formatting"></button>
+    </span>
+    <span class="ql-formats toolbar-history">
+      <button id="undo" class="toolbar-text-btn" title="Undo (⌘Z)">Undo</button>
+      <button id="redo" class="toolbar-text-btn" title="Redo (⌘⇧Z)">Redo</button>
+    </span>
+  </div>
+
+  <div class="page-wrap">
+    <div id="editor" class="editor-page"></div>
+  </div>
+</main>
+
+{% if is_owner %}
+<div id="share-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="share-heading">
+    <div class="modal-head">
+      <h2 id="share-heading">Share “<span id="share-doc-title">{{ doc.title }}</span>”</h2>
+      <button class="btn-icon" data-close-modal aria-label="Close">✕</button>
+    </div>
+
+    <form id="share-form" class="share-form">
+      <label for="share-email">Add people by email</label>
+      <div class="share-row">
+        <input id="share-email" type="email" placeholder="bob@ajaia.test" required
+               list="seed-emails" autocomplete="off">
+        <datalist id="seed-emails">
+          <option value="alice@ajaia.test"></option>
+          <option value="bob@ajaia.test"></option>
+          <option value="carol@ajaia.test"></option>
+        </datalist>
+        <button type="submit" class="btn btn-primary" id="share-submit">Share</button>
+      </div>
+      <p id="share-error" class="form-error" hidden></p>
+      <p class="muted share-note">
+        People you share with can view and edit this document. Only you can delete it or
+        change who has access.
+      </p>
+    </form>
+
+    <div class="share-people">
+      <h3>People with access</h3>
+      <ul id="share-list" class="share-list"></ul>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+  window.DOC = {
+    id: {{ doc.id | tojson_safe | safe }},
+    title: {{ doc.title | tojson_safe | safe }},
+    isOwner: {{ 'true' if is_owner else 'false' }},
+    content: {{ content_json | tojson_safe | safe }},
+    ownerName: {{ doc.owner.name | tojson_safe | safe }},
+    maxUploadMb: {{ max_upload_mb }},
+    supportedFormats: {{ supported_formats | tojson_safe | safe }}
+  };
+</script>
+<script src="/static/js/editor.js"></script>
+{% if is_owner %}<script src="/static/js/share.js"></script>{% endif %}
+{% endblock %}
